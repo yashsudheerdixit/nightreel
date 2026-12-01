@@ -6,9 +6,9 @@ import {
   sanitizeGeneratedKit,
 } from "@/lib/sanitize";
 
-const GEMINI_MODELS = ["gemini-2.5-flash", "gemini-2.5-flash-lite"] as const;
+const GEMINI_MODELS = ["gemini-3.8-flash", "gemini-3.5-flash-lite"] as const;
 const GROQ_ENDPOINT = "https://api.groq.com/openai/v1/chat/completions";
-const GROQ_MODEL = "llama-3.3-70b-versatile";
+const GROQ_MODELS = ["openai/gpt-oss-20b", "qwen/qwen3.8-27b"] as const;
 
 const RESPONSE_SCHEMA = {
   type: "OBJECT",
@@ -123,7 +123,7 @@ async function tryGeminiGeneration(
           response.status === 429
             ? `Gemini (${model}) rate limit reached`
             : `Gemini (${model}) returned status ${response.status}`;
-        if (response.status === 429 || response.status >= 500) {
+        if (response.status === 404 || response.status === 429 || response.status >= 500) {
           continue;
         }
         return { failureReason: lastReason };
@@ -154,53 +154,64 @@ async function tryGroqGeneration(
   apiKey: string,
   input: CreatorInput
 ): Promise<{ kit?: GeneratedKit; failureReason?: string }> {
-  try {
-    const response = await fetch(GROQ_ENDPOINT, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        Authorization: `Bearer ${apiKey}`,
-      },
-      body: JSON.stringify({
-        model: GROQ_MODEL,
-        temperature: 0.75,
-        response_format: { type: "json_object" },
-        messages: [
-          {
-            role: "system",
-            content:
-              "You output strictly valid JSON objects matching the requested schema.",
-          },
-          {
-            role: "user",
-            content: buildPrompt(input),
-          },
-        ],
-      }),
-      signal: AbortSignal.timeout(16000),
-    });
+  let lastReason = "Groq fallback failed";
 
-    if (!response.ok) {
-      return {
-        failureReason: `Groq fallback returned status ${response.status}`,
+  for (const model of GROQ_MODELS) {
+    try {
+      const response = await fetch(GROQ_ENDPOINT, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${apiKey}`,
+        },
+        body: JSON.stringify({
+          model,
+          temperature: 0.75,
+          response_format: { type: "json_object" },
+          messages: [
+            {
+              role: "system",
+              content:
+                "You output strictly valid JSON objects matching the requested schema.",
+            },
+            {
+              role: "user",
+              content: buildPrompt(input),
+            },
+          ],
+        }),
+        signal: AbortSignal.timeout(16000),
+      });
+
+      if (!response.ok) {
+        lastReason = `Groq (${model}) returned status ${response.status}`;
+        if (
+          response.status === 404 ||
+          response.status === 429 ||
+          response.status >= 500
+        ) {
+          continue;
+        }
+        return { failureReason: lastReason };
+      }
+
+      const data = (await response.json()) as {
+        choices?: Array<{ message?: { content?: string } }>;
       };
-    }
+      const rawText = data.choices?.[0]?.message?.content;
+      if (!rawText) {
+        lastReason = `Groq (${model}) returned an empty response`;
+        continue;
+      }
 
-    const data = (await response.json()) as {
-      choices?: Array<{ message?: { content?: string } }>;
-    };
-    const rawText = data.choices?.[0]?.message?.content;
-    if (!rawText) {
-      return { failureReason: "Groq fallback returned an empty response" };
+      const parsed = extractJsonText(rawText);
+      return { kit: sanitizeGeneratedKit(parsed, input) };
+    } catch {
+      lastReason = `Groq (${model}) timed out or returned invalid JSON`;
     }
-
-    const parsed = extractJsonText(rawText);
-    return { kit: sanitizeGeneratedKit(parsed, input) };
-  } catch {
-    return {
-      failureReason: "Groq fallback timed out or returned invalid JSON",
-    };
   }
+
+  return { failureReason: lastReason };
 }
 
 export async function POST(request: Request) {

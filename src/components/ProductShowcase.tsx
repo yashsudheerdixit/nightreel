@@ -1,89 +1,86 @@
 import {
-  Code2,
-  Layers,
+  Disc3,
+  Globe,
   Megaphone,
-  ShieldCheck,
-  Sparkles,
-  Timer,
+  Radio,
 } from "lucide-react";
 
 export function ProductShowcase() {
   const capabilities = [
     {
-      icon: Timer,
-      eyebrow: "Release Page Engine",
-      title: "Cinema-Grade Countdown & Press Page",
+      icon: Radio,
+      eyebrow: "Editorial Press Kits",
+      title: "Storytelling Built for Curators & Press",
       description:
-        "Generates an editorial hero tagline, formatted press bio, dynamic accent lighting, and a ticking launch countdown you can edit inline.",
+        "Independent music blogs, playlist editors, and film festival programmers scan hundreds of pitches a week. NightReel distills your sound into crisp liner notes and an unmistakable hook.",
       span: "md:col-span-2",
     },
     {
-      icon: ShieldCheck,
-      eyebrow: "Multi-Provider AI",
-      title: "Gemini + Groq Resilient Pipeline",
+      icon: Disc3,
+      eyebrow: "Release Momentum",
+      title: "Turn Pre-Saves Into Opening-Week Streams",
       description:
-        "Server-side generation cascades across Gemini 2.5 Flash, Flash-Lite, and Groq Llama 3.3 with schema validation and a zero-crash demo fallback.",
+        "A dedicated premiere countdown page gives listeners one focused destination to save, bookmark, and return the moment your record or film goes live.",
       span: "md:col-span-1",
     },
     {
       icon: Megaphone,
-      eyebrow: "Campaign Kit",
-      title: "Native Copy for IG, X & YouTube",
+      eyebrow: "Social Rollout",
+      title: "Native Campaigns Across Every Channel",
       description:
-        "One-click copyable launch posts paired with an interactive 7-day rollout checklist whose completion state persists automatically.",
+        "Translate one artistic vision into distinct announcements for Instagram Reels, X threads, and YouTube premieres—backed by a structured 7-day drop calendar.",
       span: "md:col-span-1",
     },
     {
-      icon: Code2,
-      eyebrow: "Portable Output",
-      title: "Self-Contained .HTML Export",
+      icon: Globe,
+      eyebrow: "Artist Ownership",
+      title: "Zero Middleman. Zero Platform Lock-In.",
       description:
-        "Download a single, responsive, XSS-escaped HTML release page with embedded CSS and live countdown JavaScript—host anywhere with zero vendor lock-in.",
+        "Export a clean, self-contained release page you can link directly from your bio or host on your own domain—keeping your audience focused on your art, not social feeds.",
       span: "md:col-span-2",
     },
   ];
 
-  const steps = [
+  const workflow = [
     {
-      step: "01",
-      title: "Drop Your Rough Brief",
+      label: "Capture the Mood",
+      title: "Drop Your Session Notes",
       detail:
-        "Choose Music Release or Film / Short Release, enter your title, 2-sentence pitch, genre vibe, release date, and trailer or streaming URL—or fire a 1-click sample.",
+        "Choose Music Release or Film / Short Release, enter your title, two-sentence story, genre mood, drop date, and streaming or trailer link.",
     },
     {
-      step: "02",
-      title: "Tune Copy & Rollout Live",
+      label: "Shape the Narrative",
+      title: "Refine Copy & Rollout Live",
       detail:
-        "Edit the generated hero tagline and press bio directly inside the dark-glass preview, copy social posts for Instagram, X, and YouTube, and check off your 7-day tasks.",
+        "Click directly into the headline or liner notes to fine-tune your voice, copy social announcements in one tap, and track your 7-day countdown tasks.",
     },
     {
-      step: "03",
-      title: "Export & Share Anywhere",
+      label: "Own the Premiere",
+      title: "Publish Anywhere in Seconds",
       detail:
-        "Click Download Release Page (.html) to get a production-ready, standalone landing page you can upload to Render, Netlify, Vercel, or your own domain in seconds.",
+        "Export your standalone release page whenever you are ready and share one cohesive link across press outreach, newsletters, and fan bios.",
     },
   ];
 
   return (
-    <div className="space-y-24 pb-20 pt-16 sm:space-y-28 sm:pt-24">
-      {/* About the Content / Capabilities Bento Grid */}
+    <div className="space-y-24 pb-16 pt-20 sm:space-y-28 sm:pt-28">
+      {/* Music & Cinema Industry Capabilities */}
       <section
-        id="about"
-        aria-label="About NightReel Capabilities"
+        id="for-artists"
+        aria-label="For Independent Artists and Labels"
         className="scroll-mt-24"
       >
         <div className="mb-10 max-w-2xl">
-          <div className="inline-flex items-center gap-2 text-xs font-medium uppercase tracking-[0.12em] text-zinc-400">
-            <Layers className="h-3.5 w-3.5" />
-            <span>02 &mdash; Architecture &amp; Capabilities</span>
-          </div>
+          <p className="text-xs font-medium uppercase tracking-[0.16em] text-zinc-400">
+            For Artists, Producers &amp; Indie Labels
+          </p>
           <h2 className="mt-3 text-3xl font-semibold tracking-[-0.03em] text-[#f5f5f7] sm:text-4xl">
-            Built like a creative studio. Engineered for reliability.
+            Everything around the music, crafted with the same care as the mix.
           </h2>
           <p className="mt-3 text-sm leading-relaxed text-zinc-400 sm:text-base">
-            Every asset NightReel creates is designed to look editorial on
-            screen and ship cleanly to the web—without accounts, databases, or
-            subscription bloat.
+            Great independent records and short films often get lost behind
+            rushed release links. NightReel gives every drop an editorial home
+            and a disciplined rollout week.
           </p>
         </div>
 
@@ -113,30 +110,29 @@ export function ProductShowcase() {
         </div>
       </section>
 
-      {/* How to Use NightReel */}
+      {/* Unnumbered Editorial Workflow */}
       <section
-        id="how-it-works"
-        aria-label="How to Use NightReel"
+        id="workflow"
+        aria-label="How Releases Come Together"
         className="scroll-mt-24"
       >
         <div className="mb-10 max-w-2xl">
-          <div className="inline-flex items-center gap-2 text-xs font-medium uppercase tracking-[0.12em] text-zinc-400">
-            <Sparkles className="h-3.5 w-3.5" />
-            <span>03 &mdash; How It Works</span>
-          </div>
+          <p className="text-xs font-medium uppercase tracking-[0.16em] text-zinc-400">
+            Release Workflow
+          </p>
           <h2 className="mt-3 text-3xl font-semibold tracking-[-0.03em] text-[#f5f5f7] sm:text-4xl">
-            From rough idea to launch day in three steps.
+            From rough mix to opening night.
           </h2>
         </div>
 
         <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
-          {steps.map((item) => (
+          {workflow.map((item) => (
             <div
-              key={item.step}
+              key={item.title}
               className="apple-glass rounded-[24px] border border-white/[0.08] p-6"
             >
-              <span className="inline-flex rounded-full border border-white/10 bg-white/[0.06] px-3 py-1 font-mono text-xs font-semibold text-zinc-200">
-                Step {item.step}
+              <span className="inline-flex rounded-full border border-white/10 bg-white/[0.06] px-3 py-1 text-[11px] font-medium text-zinc-300">
+                {item.label}
               </span>
               <h3 className="mt-4 text-lg font-semibold tracking-[-0.02em] text-[#f5f5f7]">
                 {item.title}
@@ -149,23 +145,30 @@ export function ProductShowcase() {
         </div>
       </section>
 
-      {/* Clean MNC Footer */}
+      {/* Corporate Copyright Footer */}
       <footer className="border-t border-white/[0.08] pt-8 text-xs text-zinc-500">
         <div className="flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-center">
-          <div>
-            <span className="font-semibold text-zinc-300">NightReel</span>{" "}
-            &bull; AI Release Page &amp; Promo Kit Studio for Independent
-            Creators
+          <div className="space-y-1">
+            <p className="font-medium text-zinc-300">
+              NightReel &mdash; Release Studio for Independent Music &amp; Film
+            </p>
+            <p>&copy; 2026 NightReel Inc. All rights reserved.</p>
           </div>
-          <div className="flex items-center gap-5">
+          <div className="flex flex-wrap items-center gap-6">
+            <a
+              href="#signal-architecture"
+              className="transition hover:text-zinc-200"
+            >
+              Signal Architecture
+            </a>
             <a href="#studio" className="transition hover:text-zinc-200">
-              Studio
+              Release Studio
             </a>
-            <a href="#about" className="transition hover:text-zinc-200">
-              Capabilities
+            <a href="#for-artists" className="transition hover:text-zinc-200">
+              For Artists
             </a>
-            <a href="#how-it-works" className="transition hover:text-zinc-200">
-              How It Works
+            <a href="#workflow" className="transition hover:text-zinc-200">
+              Workflow
             </a>
           </div>
         </div>

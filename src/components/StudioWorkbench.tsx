@@ -3,11 +3,12 @@
 import { useEffect, useMemo, useState } from "react";
 import {
   AlertCircle,
+  Download,
   Film,
   Layout,
   Megaphone,
   Music2,
-  Sliders,
+  RotateCcw,
   Sparkles,
   X,
 } from "lucide-react";
@@ -21,6 +22,7 @@ import { buildStandaloneReleaseHtml } from "@/lib/exportHtml";
 import { AmbientStage } from "@/components/AmbientStage";
 import { StudioHeader } from "@/components/StudioHeader";
 import { HeroOpening } from "@/components/HeroOpening";
+import { SignalScrollStory } from "@/components/SignalScrollStory";
 import { CreatorForm } from "@/components/CreatorForm";
 import { ReleasePreview } from "@/components/ReleasePreview";
 import { PromoKitPanel } from "@/components/PromoKitPanel";
@@ -166,7 +168,7 @@ export function StudioWorkbench() {
   }
 
   function handleLaunchHeroSample() {
-    const firstPreset = presets[1] ?? presets[0];
+    const firstPreset = presets[0];
     if (firstPreset) {
       handleSelectPreset(firstPreset);
     }
@@ -240,15 +242,11 @@ export function StudioWorkbench() {
 
   return (
     <div className="relative min-h-screen bg-black">
-      {/* Intel Iris Xe-optimized Three.js 3D Orbital Reel & Depth Backdrop */}
+      {/* Music-themed Three.js Vinyl & Soundwave Backdrop */}
       <AmbientStage accentColor={ambientAccent} />
 
       <div className="relative z-10">
-        <StudioHeader
-          hasKit={Boolean(project)}
-          onDownloadHtml={handleDownloadHtml}
-          onReset={handleReset}
-        />
+        <StudioHeader />
 
         {/* Opening Keynote Hero */}
         <HeroOpening
@@ -256,25 +254,27 @@ export function StudioWorkbench() {
           onLaunchSample={handleLaunchHeroSample}
         />
 
+        {/* Apple-style Scroll Hardware Teardown: Amplifier -> Transistor -> Mastered */}
+        <SignalScrollStory accentColor={ambientAccent} />
+
         <main className="mx-auto max-w-7xl px-4 sm:px-6">
-          {/* Interactive Studio Workbench */}
+          {/* Interactive Release Studio */}
           <section
             id="studio"
             aria-label="Interactive Release Studio"
-            className="scroll-mt-24 border-t border-white/[0.08] pt-14"
+            className="scroll-mt-24 pt-12 sm:pt-16"
           >
             <div className="mb-8 max-w-2xl">
-              <div className="inline-flex items-center gap-2 text-xs font-medium uppercase tracking-[0.12em] text-zinc-400">
-                <Sliders className="h-3.5 w-3.5" />
-                <span>01 &mdash; The Studio</span>
-              </div>
-              <h2 className="mt-2.5 text-2xl font-semibold tracking-[-0.03em] text-[#f5f5f7] sm:text-3xl">
-                Build your release page &amp; promo kit live.
+              <p className="text-xs font-medium uppercase tracking-[0.16em] text-zinc-400">
+                Release Studio
+              </p>
+              <h2 className="mt-2.5 text-3xl font-semibold tracking-[-0.03em] text-[#f5f5f7] sm:text-4xl">
+                Compose your premiere page &amp; promo kit.
               </h2>
             </div>
 
-            <div className="grid grid-cols-1 items-start gap-7 lg:grid-cols-[410px_minmax(0,1fr)]">
-              {/* Left Panel: Creator Input Form */}
+            <div className="grid grid-cols-1 items-start gap-7 lg:grid-cols-[390px_minmax(0,1fr)]">
+              {/* Left Panel: Decluttered Session Brief */}
               <div className="lg:sticky lg:top-20">
                 <CreatorForm
                   input={input}
@@ -289,7 +289,6 @@ export function StudioWorkbench() {
 
               {/* Right Panel: Live Release Page Preview + Promo Kit */}
               <div className="space-y-4">
-                {/* Fallback Notice Banner */}
                 {project?.notice && !dismissedNotice && (
                   <div
                     role="status"
@@ -310,7 +309,7 @@ export function StudioWorkbench() {
                   </div>
                 )}
 
-                {/* Apple-style Segmented Tabs */}
+                {/* Contextual Output Bar (Tabs + Export/Clear when active) */}
                 <div className="flex flex-wrap items-center justify-between gap-3">
                   <div
                     role="tablist"
@@ -348,30 +347,39 @@ export function StudioWorkbench() {
                   </div>
 
                   {project && (
-                    <span className="text-[11px] font-medium text-zinc-500">
-                      Saved locally &bull;{" "}
-                      {project.source === "gemini"
-                        ? "Gemini AI"
-                        : project.source === "groq"
-                          ? "Groq Fallback AI"
-                          : "Demo Mode"}
-                    </span>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <button
+                        type="button"
+                        onClick={handleReset}
+                        className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.04] px-3 py-1.5 text-xs font-medium text-zinc-300 transition hover:border-white/20 hover:bg-white/[0.08] hover:text-white"
+                      >
+                        <RotateCcw className="h-3 w-3" />
+                        <span>Clear</span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={handleDownloadHtml}
+                        className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/[0.08] px-3.5 py-1.5 text-xs font-medium text-white transition hover:border-white/30 hover:bg-white/[0.15]"
+                      >
+                        <Download className="h-3.5 w-3.5" />
+                        <span>Export .HTML</span>
+                      </button>
+                    </div>
                   )}
                 </div>
 
-                {/* Active Tab Content or Empty State */}
+                {/* Active Tab Content or Calm Empty State */}
                 {!project ? (
-                  <div className="apple-glass flex min-h-[480px] flex-col items-center justify-center rounded-[26px] border border-white/[0.08] p-8 text-center">
-                    <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-2xl border border-white/15 bg-white/[0.06] text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.2)]">
+                  <div className="apple-glass flex min-h-[460px] flex-col items-center justify-center rounded-[28px] border border-white/[0.08] p-8 text-center">
+                    <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-full border border-white/15 bg-white/[0.06] text-white">
                       <Sparkles className="h-5 w-5" />
                     </div>
                     <h3 className="text-xl font-semibold tracking-[-0.02em] text-[#f5f5f7]">
-                      NightReel Stage Ready
+                      Waiting for your session brief
                     </h3>
                     <p className="mt-2 max-w-md text-sm leading-relaxed text-zinc-400">
-                      Enter your release brief on the left or try a 1-click
-                      preset below to craft a cinema-grade countdown page,
-                      social kit, and 7-day rollout plan.
+                      Fill in your release details on the left or preview one of
+                      the curated drops below.
                     </p>
 
                     <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
@@ -411,7 +419,7 @@ export function StudioWorkbench() {
             </div>
           </section>
 
-          {/* About & How It Works Sections */}
+          {/* Music Industry Capabilities, Workflow & Copyright Footer */}
           <ProductShowcase />
         </main>
       </div>

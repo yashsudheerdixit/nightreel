@@ -8,10 +8,12 @@ interface AmbientStageProps {
 }
 
 /**
- * Intel Iris Xe–optimized Three.js 3D Hero & Ambient Backdrop:
- * - Orbital 3D luminous cinema/vinyl rings + 220 depth bokeh particles (4 draw calls total).
- * - Antialias disabled, DPR capped at 1.5, low-power WebGL context, silent probe,
- *   pointer parallax, reduced-motion awareness, and background-tab pause.
+ * Music-themed Three.js WebGL Stage tuned for Intel Iris Xe:
+ * - Tilted 3D vinyl record grooves slowly spinning in perspective
+ * - Live undulating 3D harmonic audio waveform ribbon
+ * - Soft floating studio dust particles
+ * - Antialias off, DPR capped <= 1.5, low-power WebGL, silent capability probe,
+ *   pointer parallax, reduced-motion respect, and visibility pause.
  */
 export function AmbientStage({ accentColor }: AmbientStageProps) {
   const containerRef = useRef<HTMLDivElement | null>(null);
@@ -29,7 +31,6 @@ export function AmbientStage({ accentColor }: AmbientStageProps) {
       "(prefers-reduced-motion: reduce)"
     ).matches;
 
-    // Probe WebGL silently first so software/headless browsers never log WebGL errors.
     const probeCanvas = document.createElement("canvas");
     const hasWebGL = Boolean(
       probeCanvas.getContext("webgl2", { powerPreference: "low-power" }) ||
@@ -59,55 +60,83 @@ export function AmbientStage({ accentColor }: AmbientStageProps) {
 
     const scene = new THREE.Scene();
     const camera = new THREE.PerspectiveCamera(
-      50,
+      48,
       window.innerWidth / window.innerHeight,
       0.1,
       50
     );
-    camera.position.set(0, 0, 8.5);
-
-    // 1. Orbital Cinema/Vinyl 3D Rings positioned in the opening hero focal zone
-    const reelGroup = new THREE.Group();
-    reelGroup.position.set(0, 0.75, -1.5);
-    scene.add(reelGroup);
+    camera.position.set(0, 0.3, 9.2);
 
     const currentColor = new THREE.Color(targetColorRef.current);
+    const disposables: Array<{ dispose: () => void }> = [];
 
-    const ringOuterGeo = new THREE.TorusGeometry(2.65, 0.014, 12, 96);
-    const ringOuterMat = new THREE.MeshBasicMaterial({
-      color: currentColor,
-      transparent: true,
-      opacity: 0.38,
-      blending: THREE.AdditiveBlending,
-    });
-    const ringOuter = new THREE.Mesh(ringOuterGeo, ringOuterMat);
-    ringOuter.rotation.x = Math.PI * 0.38;
-    reelGroup.add(ringOuter);
+    // 1. 3D Vinyl Platter & Micro-Grooves
+    const vinylGroup = new THREE.Group();
+    vinylGroup.position.set(0, 0.65, -2.0);
+    vinylGroup.rotation.x = -Math.PI * 0.36;
+    vinylGroup.rotation.y = Math.PI * 0.08;
+    scene.add(vinylGroup);
 
-    const ringMidGeo = new THREE.TorusGeometry(2.05, 0.011, 12, 84);
-    const ringMidMat = new THREE.MeshBasicMaterial({
+    const grooveRadii = [
+      { inner: 0.72, outer: 0.75, opacity: 0.42, tinted: true },
+      { inner: 1.15, outer: 1.165, opacity: 0.14, tinted: false },
+      { inner: 1.58, outer: 1.595, opacity: 0.18, tinted: false },
+      { inner: 2.04, outer: 2.055, opacity: 0.14, tinted: false },
+      { inner: 2.48, outer: 2.51, opacity: 0.3, tinted: true },
+    ];
+
+    const tintedRingMats: THREE.MeshBasicMaterial[] = [];
+
+    for (const groove of grooveRadii) {
+      const geo = new THREE.RingGeometry(groove.inner, groove.outer, 88);
+      const mat = new THREE.MeshBasicMaterial({
+        color: groove.tinted ? currentColor : 0xffffff,
+        transparent: true,
+        opacity: groove.opacity,
+        side: THREE.DoubleSide,
+        blending: THREE.AdditiveBlending,
+      });
+      const mesh = new THREE.Mesh(geo, mat);
+      vinylGroup.add(mesh);
+      disposables.push(geo, mat);
+      if (groove.tinted) tintedRingMats.push(mat);
+    }
+
+    // Subtle tone-arm / radial index ticks on the vinyl disc
+    const tickPoints = new Float32Array([
+      0.8, 0, 0.01,
+      2.46, 0, 0.01,
+      -0.8, 0, 0.01,
+      -2.46, 0, 0.01,
+    ]);
+    const tickGeo = new THREE.BufferGeometry();
+    tickGeo.setAttribute("position", new THREE.BufferAttribute(tickPoints, 3));
+    const tickMat = new THREE.LineBasicMaterial({
       color: 0xffffff,
       transparent: true,
-      opacity: 0.16,
-      blending: THREE.AdditiveBlending,
+      opacity: 0.12,
     });
-    const ringMid = new THREE.Mesh(ringMidGeo, ringMidMat);
-    ringMid.rotation.x = -Math.PI * 0.32;
-    ringMid.rotation.y = Math.PI * 0.22;
-    reelGroup.add(ringMid);
+    const tickLines = new THREE.LineSegments(tickGeo, tickMat);
+    vinylGroup.add(tickLines);
+    disposables.push(tickGeo, tickMat);
 
-    const ringInnerGeo = new THREE.TorusGeometry(1.42, 0.009, 10, 72);
-    const ringInnerMat = new THREE.MeshBasicMaterial({
+    // 2. Live 3D Harmonic Audio Waveform Ribbon across lower stage
+    const waveSegments = 96;
+    const wavePositions = new Float32Array(waveSegments * 3);
+    const waveGeo = new THREE.BufferGeometry();
+    waveGeo.setAttribute("position", new THREE.BufferAttribute(wavePositions, 3));
+    const waveMat = new THREE.LineBasicMaterial({
       color: currentColor,
       transparent: true,
-      opacity: 0.28,
+      opacity: 0.42,
       blending: THREE.AdditiveBlending,
     });
-    const ringInner = new THREE.Mesh(ringInnerGeo, ringInnerMat);
-    ringInner.rotation.y = Math.PI * 0.42;
-    reelGroup.add(ringInner);
+    const waveLine = new THREE.Line(waveGeo, waveMat);
+    waveLine.position.set(0, -1.65, -1.2);
+    scene.add(waveLine);
+    disposables.push(waveGeo, waveMat);
 
-    // 2. Soft circular radial bokeh texture (32x32)
+    // 3. Soft studio dust bokeh sprite
     const spriteCanvas = document.createElement("canvas");
     spriteCanvas.width = 32;
     spriteCanvas.height = 32;
@@ -115,37 +144,35 @@ export function AmbientStage({ accentColor }: AmbientStageProps) {
     if (ctx) {
       const grad = ctx.createRadialGradient(16, 16, 0, 16, 16, 16);
       grad.addColorStop(0, "rgba(255,255,255,1)");
-      grad.addColorStop(0.35, "rgba(255,255,255,0.5)");
+      grad.addColorStop(0.35, "rgba(255,255,255,0.45)");
       grad.addColorStop(1, "rgba(255,255,255,0)");
       ctx.fillStyle = grad;
       ctx.fillRect(0, 0, 32, 32);
     }
     const spriteTexture = new THREE.CanvasTexture(spriteCanvas);
 
-    // 220 depth particles -> single GPU draw call
-    const particleCount = 220;
+    const particleCount = 160;
     const positions = new Float32Array(particleCount * 3);
     for (let i = 0; i < particleCount; i++) {
       positions[i * 3] = (Math.random() - 0.5) * 18;
       positions[i * 3 + 1] = (Math.random() - 0.5) * 11;
-      positions[i * 3 + 2] = (Math.random() - 0.5) * 9 - 1.5;
+      positions[i * 3 + 2] = (Math.random() - 0.5) * 8 - 1.5;
     }
 
     const pointsGeo = new THREE.BufferGeometry();
     pointsGeo.setAttribute("position", new THREE.BufferAttribute(positions, 3));
-
     const pointsMat = new THREE.PointsMaterial({
-      size: 0.19,
+      size: 0.16,
       map: spriteTexture,
       color: currentColor,
       transparent: true,
-      opacity: 0.62,
+      opacity: 0.5,
       depthWrite: false,
       blending: THREE.AdditiveBlending,
     });
-
     const points = new THREE.Points(pointsGeo, pointsMat);
     scene.add(points);
+    disposables.push(pointsGeo, pointsMat, spriteTexture);
 
     let frameId = 0;
     let isVisible = !document.hidden;
@@ -153,34 +180,46 @@ export function AmbientStage({ accentColor }: AmbientStageProps) {
     let pointerY = 0;
     const startTime = performance.now();
 
+    function updateWaveform(t: number) {
+      const attr = waveGeo.getAttribute("position") as THREE.BufferAttribute;
+      for (let i = 0; i < waveSegments; i++) {
+        const u = i / (waveSegments - 1);
+        const x = (u - 0.5) * 14;
+        const envelope = Math.sin(u * Math.PI);
+        const y =
+          (Math.sin(u * 14 + t * 2.4) * 0.28 +
+            Math.cos(u * 27 - t * 1.7) * 0.12) *
+          envelope;
+        const z = Math.sin(u * 8 + t) * 0.35;
+        attr.setXYZ(i, x, y, z);
+      }
+      attr.needsUpdate = true;
+    }
+
+    updateWaveform(0);
+
     function handlePointerMove(e: PointerEvent) {
-      pointerX = (e.clientX / window.innerWidth - 0.5) * 0.45;
-      pointerY = -(e.clientY / window.innerHeight - 0.5) * 0.3;
+      pointerX = (e.clientX / window.innerWidth - 0.5) * 0.5;
+      pointerY = -(e.clientY / window.innerHeight - 0.5) * 0.32;
     }
 
     function renderFrame(now: number) {
       if (!renderer || !isVisible) return;
-      const t = (now - startTime) * 0.00035;
+      const t = (now - startTime) * 0.00075;
 
-      ringOuter.rotation.z = t * 0.65;
-      ringOuter.rotation.y = Math.sin(t * 0.5) * 0.25;
+      // Smooth 33 RPM turntable-inspired rotation
+      vinylGroup.rotation.z = -t * 0.45;
+      updateWaveform(t);
+      points.rotation.y = t * 0.12;
 
-      ringMid.rotation.z = -t * 0.52;
-      ringMid.rotation.x = -Math.PI * 0.32 + Math.cos(t * 0.4) * 0.14;
-
-      ringInner.rotation.x = t * 0.85;
-      ringInner.rotation.z = -t * 0.4;
-
-      points.rotation.y = t * 0.25;
-      points.rotation.x = Math.sin(t * 0.35) * 0.06;
-
-      // Smooth pointer parallax + accent color interpolation
       camera.position.x += (pointerX - camera.position.x) * 0.035;
-      camera.position.y += (pointerY - camera.position.y) * 0.035;
-      camera.lookAt(0, 0.2, -1.5);
+      camera.position.y += (0.3 + pointerY - camera.position.y) * 0.035;
+      camera.lookAt(0, 0, -1.8);
 
-      ringOuterMat.color.lerp(targetColorRef.current, 0.04);
-      ringInnerMat.color.lerp(targetColorRef.current, 0.04);
+      for (const mat of tintedRingMats) {
+        mat.color.lerp(targetColorRef.current, 0.04);
+      }
+      waveMat.color.lerp(targetColorRef.current, 0.04);
       pointsMat.color.lerp(targetColorRef.current, 0.04);
 
       renderer.render(scene, camera);
@@ -225,15 +264,7 @@ export function AmbientStage({ accentColor }: AmbientStageProps) {
       window.removeEventListener("pointermove", handlePointerMove);
       window.removeEventListener("resize", handleResize);
       document.removeEventListener("visibilitychange", handleVisibilityChange);
-      ringOuterGeo.dispose();
-      ringOuterMat.dispose();
-      ringMidGeo.dispose();
-      ringMidMat.dispose();
-      ringInnerGeo.dispose();
-      ringInnerMat.dispose();
-      pointsGeo.dispose();
-      pointsMat.dispose();
-      spriteTexture.dispose();
+      for (const d of disposables) d.dispose();
       if (renderer) {
         renderer.dispose();
         renderer.domElement.remove();
@@ -246,7 +277,6 @@ export function AmbientStage({ accentColor }: AmbientStageProps) {
       aria-hidden="true"
       className="pointer-events-none fixed inset-0 z-0 overflow-hidden"
     >
-      {/* Pure CSS Cupertino radial aura */}
       <div
         className="absolute -top-48 left-1/2 h-[560px] w-[920px] -translate-x-1/2 rounded-full opacity-25 blur-[130px] transition-colors duration-700"
         style={{ backgroundColor: accentColor }}

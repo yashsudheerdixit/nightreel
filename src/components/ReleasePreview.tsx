@@ -25,59 +25,50 @@ export function ReleasePreview({
     input.releaseType === "music" ? "Stream / Pre-Save" : "Watch Trailer / Film";
 
   return (
-    <div className="apple-glass relative overflow-hidden rounded-[26px] border border-white/[0.1]">
-      {/* Subtle Top Spotlight Tint */}
+    <div className="apple-glass relative overflow-hidden rounded-[28px] border border-white/[0.1]">
+      {/* Subtle Artist Spotlight Glow */}
       <div
         aria-hidden="true"
         className="pointer-events-none absolute -top-28 left-1/2 h-56 w-[85%] -translate-x-1/2 rounded-full opacity-25 blur-3xl transition-colors duration-700"
         style={{ backgroundColor: kit.accentColor }}
       />
 
-      {/* macOS-inspired Minimalist Window Bar */}
-      <div className="relative flex items-center justify-between border-b border-white/[0.07] bg-white/[0.02] px-5 py-3">
-        <div className="flex items-center gap-2">
-          <span className="h-2.5 w-2.5 rounded-full bg-white/20" />
-          <span className="h-2.5 w-2.5 rounded-full bg-white/15" />
-          <span className="h-2.5 w-2.5 rounded-full bg-white/10" />
-        </div>
-        <span className="text-[11px] font-medium tracking-wide text-zinc-500">
-          nightreel-preview.html
-        </span>
-        <span className="inline-flex items-center gap-1 text-[11px] text-zinc-400">
-          <Pencil className="h-3 w-3" />
-          Inline Editable
-        </span>
-      </div>
-
-      {/* Landing Page Body */}
+      {/* Editorial Release Page Stage */}
       <div className="relative space-y-6 p-6 sm:p-9">
-        {/* Meta Pills */}
-        <div className="flex flex-wrap items-center gap-2.5">
-          <span
-            className="inline-flex items-center gap-2 rounded-full border px-3.5 py-1 text-[11px] font-semibold uppercase tracking-[0.08em] text-[#f5f5f7]"
-            style={{
-              borderColor: `${kit.accentColor}50`,
-              backgroundColor: `${kit.accentColor}1c`,
-            }}
-          >
+        {/* Meta Row */}
+        <div className="flex flex-wrap items-center justify-between gap-2.5">
+          <div className="flex flex-wrap items-center gap-2.5">
             <span
-              className="h-2 w-2 rounded-full"
-              style={{ backgroundColor: kit.accentColor }}
-            />
-            {badgeLabel}
-          </span>
-          {input.vibe && (
-            <span className="text-xs font-medium text-zinc-400">
-              {input.vibe}
+              className="inline-flex items-center gap-2 rounded-full border px-3.5 py-1 text-[11px] font-semibold uppercase tracking-[0.08em] text-[#f5f5f7]"
+              style={{
+                borderColor: `${kit.accentColor}50`,
+                backgroundColor: `${kit.accentColor}1c`,
+              }}
+            >
+              <span
+                className="h-2 w-2 rounded-full"
+                style={{ backgroundColor: kit.accentColor }}
+              />
+              {badgeLabel}
             </span>
-          )}
+            {input.vibe && (
+              <span className="text-xs font-medium text-zinc-400">
+                {input.vibe}
+              </span>
+            )}
+          </div>
+
+          <span className="inline-flex items-center gap-1 text-[11px] text-zinc-500">
+            <Pencil className="h-3 w-3" />
+            Click headline or bio to edit
+          </span>
         </div>
 
         {/* Title & Inline-Editable Tagline */}
-        <div className="space-y-3">
-          <h2 className="text-3xl font-bold tracking-[-0.03em] text-[#f5f5f7] sm:text-[42px] sm:leading-[1.08]">
+        <div className="space-y-2.5">
+          <h3 className="text-3xl font-bold tracking-[-0.03em] text-[#f5f5f7] sm:text-[42px] sm:leading-[1.08]">
             {input.title || "Untitled Release"}
-          </h2>
+          </h3>
 
           <div className="group relative">
             <label htmlFor="editable-tagline" className="sr-only">
@@ -91,9 +82,6 @@ export function ReleasePreview({
               aria-label="Editable hero tagline"
               className="-mx-2.5 w-full resize-none rounded-2xl border border-transparent bg-transparent px-2.5 py-1.5 text-base font-medium leading-snug tracking-[-0.01em] text-zinc-300 outline-none transition duration-200 hover:border-white/10 hover:bg-white/[0.03] focus:border-white/25 focus:bg-black/50 sm:text-lg"
             />
-            <span className="pointer-events-none mt-0.5 block text-[11px] text-zinc-500 opacity-0 transition group-hover:opacity-100 group-focus-within:opacity-100">
-              Click to edit hero tagline inline
-            </span>
           </div>
         </div>
 
@@ -110,7 +98,7 @@ export function ReleasePreview({
               htmlFor="editable-bio"
               className="text-[11px] font-medium uppercase tracking-[0.1em] text-zinc-400"
             >
-              Press Bio (Click to Edit)
+              Press &amp; Liner Notes
             </label>
             <Pencil className="h-3 w-3 text-zinc-500 transition group-hover:text-zinc-300" />
           </div>

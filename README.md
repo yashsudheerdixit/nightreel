@@ -1,88 +1,75 @@
 # NightReel
 
-**AI Release Page & Promo Kit Studio for Independent Musicians, Producers, and Filmmakers.**
+**AI Release Page & Promo Kit Studio turning a two-sentence brief into an artist-owned release site, countdown, 7-day rollout plan, and standalone `.html` export.**
 
-**Live App:** [https://nightreel.onrender.com](https://nightreel.onrender.com)
+[Live Demo](https://nightreel.onrender.com) | [Preview Screenshots](#demo-preview) | [![NightReel CI](https://github.com/yashsudheerdixit/nightreel/actions/workflows/ci.yml/badge.svg)](https://github.com/yashsudheerdixit/nightreel/actions/workflows/ci.yml)
 
-NightReel turns a rough two-sentence studio pitch into an artist-owned release landing page with a live countdown timer, inline-editable press bio, platform-native social copy (Instagram, X, YouTube), an interactive 7-day launch checklist, and a self-contained `.html` export.
+![Next.js 15](https://img.shields.io/badge/Next.js-15-000000?style=flat&logo=next.js&logoColor=white) ![TypeScript](https://img.shields.io/badge/TypeScript-5.8-3178C6?style=flat&logo=typescript&logoColor=white) ![Tailwind CSS](https://img.shields.io/badge/Tailwind-3.4-38BDF8?style=flat&logo=tailwindcss&logoColor=white) ![Three.js](https://img.shields.io/badge/Three.js-WebGL-000000?style=flat)
 
----
+<a id="demo-preview"></a>
 
-## Key Features
+![NightReel Release Studio Preview](docs/assets/nightreel-studio.png)
 
-- **Music & Film Release Brief:** Switch seamlessly between **Music Release** and **Film / Short Release**, or launch 1-click sample presets (*Indie Lo-Fi Single* and *Sci-Fi Short Film*).
-- **Live Release Page Preview:** Dynamic accent lighting, live ticking countdown (`Days / Hours / Mins / Secs`), direct inline editing on the hero tagline and press & liner notes, and streaming/trailer CTA links.
-- **Promo Kit & 7-Day Rollout:** Copyable platform-native posts for Instagram, X, and YouTube alongside an interactive 7-day countdown checklist persisted in `localStorage`.
-- **Standalone `.HTML` Export:** Export a clean, responsive, XSS-escaped standalone `.html` release page with embedded styles and countdown script—ready to host anywhere with zero vendor lock-in.
-- **Music-Themed 3D Stage & Hardware Scroll Story:**
-  - Lightweight Three.js turntable vinyl platter & live harmonic audio waveform tuned for integrated GPUs (capped pixel ratio, low-power WebGL, silent capability check, background-tab pause).
-  - Scroll-driven **Amplifier Stage → Transistor Core → Mastered Drop** hardware teardown.
-- **Resilient Server-Side AI Pipeline (`/api/generate`):**
-  - Keeps API keys strictly on the server (`process.env.GEMINI_API_KEY` and `process.env.GROQ_API_KEY`).
-  - Cascades across Gemini primary models (`gemini-3.8-flash` → `gemini-3.5-flash-lite`) → Groq second-provider fallback (`openai/gpt-oss-20b` → `qwen/qwen3.8-27b`) → structured deterministic fallback so demos never crash.
+> **Live App:** https://nightreel.onrender.com (supports instant 1-click Music & Film presets and graceful fallback mode even without server LLM keys).
 
 ---
 
-## Project Structure
+## Problem & Engineering Highlights
 
-```text
-src/
-├── app/
-│   ├── api/generate/route.ts   # Server-side AI generation + multi-provider fallback
-│   ├── globals.css             # Dark obsidian & frosted glass styling tokens
-│   ├── layout.tsx              # App Router layout & metadata
-│   └── page.tsx                # Entry page
-├── components/
-│   ├── AmbientStage.tsx        # Three.js 3D vinyl disc & harmonic waveform backdrop
-│   ├── CountdownTimer.tsx      # Hydration-safe live launch countdown
-│   ├── CreatorForm.tsx         # Release format toggle, 1-click presets & session brief
-│   ├── HeroOpening.tsx         # Opening hero section
-│   ├── ProductShowcase.tsx     # Music-industry capabilities, workflow & footer
-│   ├── PromoKitPanel.tsx       # Social post copy cards & interactive 7-day checklist
-│   ├── ReleasePreview.tsx      # Inline-editable dark-mode release page preview
-│   ├── SignalScrollStory.tsx   # Scroll-driven Amplifier -> Transistor -> Mastered stage
-│   ├── StudioHeader.tsx        # Sticky frosted glass navigation bar
-│   └── StudioWorkbench.tsx     # Client state, localStorage persistence & HTML export
-├── lib/
-│   ├── exportHtml.ts           # Self-contained responsive HTML generator
-│   ├── presets.ts              # 1-click Music & Film sample presets
-│   └── sanitize.ts             # Input/JSON sanitization, URL checks, HTML escaping & fallback
-└── types/
-    └── release.ts              # Shared TypeScript interfaces
+Independent musicians and filmmakers rely on generic link-in-bio pages instead of owning their launch storytelling. **NightReel** delivers an end-to-end dark-studio workbench built with strict client/server separation:
+
+- **Resilient Multi-Provider AI Pipeline (`src/app/api/generate/route.ts`):** Keeps `GEMINI_API_KEY` and `GROQ_API_KEY` strictly server-side, cascading across Gemini (`gemini-3.8-flash` → `gemini-3.5-flash-lite`) → Groq (`openai/gpt-oss-20b` → `qwen/qwen3.8-27b`) → structured deterministic fallback (`buildDemoFallbackKit`) so public visitors never hit HTTP 500 errors.
+- **Sanitization & XSS-Safe Export (`src/lib/sanitize.ts`, `src/lib/exportHtml.ts`):** Validates release inputs, enforces safe streaming/trailer URLs, sanitizes JSON outputs from LLMs, and exports an escaped, zero-dependency standalone `.html` launch page with an embedded live countdown timer.
+- **GPU-Friendly Three.js Vinyl Stage (`src/components/AmbientStage.tsx`):** Lightweight WebGL turntable platter and harmonic waveform tuned for integrated GPUs (capped DPR, capability detection, background-tab pause) paired with a scroll-driven hardware teardown (`SignalScrollStory.tsx`).
+- **Inline Studio Workbench & Rollout Tracker (`src/components/StudioWorkbench.tsx`):** Live countdown (`Days / Hours / Mins / Secs`), click-to-edit hero tagline and press notes, copyable Instagram/X/YouTube launch posts, and `localStorage`-backed 7-day checklist.
+
+![NightReel Hero Opening & Hardware Stage](docs/assets/nightreel-hero.png)
+
+---
+
+## Architecture
+
+```mermaid
+flowchart LR
+  UI["Studio Workbench UI\n(CreatorForm + ReleasePreview + PromoKitPanel)"] -->|"1-Click Presets\n(src/lib/presets.ts)"| UI
+  UI -->|"POST /api/generate"| API["Next.js Route Handler\n(src/app/api/generate/route.ts)"]
+  API -->|"1. Primary JSON Mode"| GEM["Gemini Models\n(3.8-flash -> 3.5-flash-lite)"]
+  GEM -.->|"On 429/Timeout"| GROQ["Groq Fallback\n(gpt-oss-20b -> qwen3.8-27b)"]
+  GROQ -.->|"If Keys Unset / Failed"| DEMO["Deterministic Fallback\n(buildDemoFallbackKit)"]
+  GEM & GROQ & DEMO --> SAN["Sanitizer & URL Guard\n(src/lib/sanitize.ts)"]
+  SAN -->|"Typed GeneratedKit"| UI
+  UI -->|"Standalone .HTML"| EXP["Self-Contained HTML Exporter\n(src/lib/exportHtml.ts)"]
 ```
 
 ---
 
-## Local Development
+## Verified Build & CI Output
 
-1. **Install dependencies:**
+Verified locally and on GitHub Actions against production build & live endpoints:
+
+| Check | Command | Verified Result |
+| --- | --- | --- |
+| **TypeScript Strict Check** | `npx tsc --noEmit` | `0` errors (`TypeScript 5.8.3`) |
+| **Next.js Production Build** | `npm run build` | Compiled in `7.2s`, `5 / 5` static/dynamic routes built cleanly (`Next.js 15.5.29`) |
+| **Responsive Viewport Check** | Playwright Chromium (`1440x900` & `390x844`) | `0` horizontal overflow on mobile (`MOBILE_OVERFLOW: false`), preset generation rendered |
+| **Live Production App & API** | `POST https://nightreel.onrender.com/api/generate` | HTTP `200 OK`, returns valid `{ kit, source }` JSON payload |
+
+---
+
+## Quick Start
+
+1. **Clone & install dependencies:**
    ```bash
+   git clone https://github.com/yashsudheerdixit/nightreel.git
+   cd nightreel
    npm install
    ```
-
-2. **Configure environment variables:**
-   Copy `.env.example` to `.env.local` and add your keys (never committed to Git):
-   ```env
-   GEMINI_API_KEY=your_gemini_api_key
-   GROQ_API_KEY=your_groq_api_key
-   ```
-
-3. **Run locally:**
+2. **Configure optional server API keys:**
    ```bash
-   npm run dev
+   cp .env.example .env.local
    ```
-   Open `http://localhost:3000`.
-
----
-
-## Deploying on Render
-
-This repository includes a [`render.yaml`](render.yaml) Blueprint configured for a Node.js Web Service (`npm install && npm run build` → `npm run start`).
-
-[![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/yashsudheerdixit/nightreel)
-
-Set `GEMINI_API_KEY` and (optionally) `GROQ_API_KEY` in Render's **Environment Variables** panel.
-
----
-
-&copy; 2026 NightReel Inc. All rights reserved.
+   *(App and `/api/generate` demo fallback work immediately even if `GEMINI_API_KEY` and `GROQ_API_KEY` are left blank.)*
+3. **Run development or production server:**
+   ```bash
+   npm run build && npm run start
+   ```

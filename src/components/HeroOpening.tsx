@@ -28,13 +28,10 @@ export function HeroOpening({
       <div className="grid grid-cols-1 items-center gap-12 lg:grid-cols-12 lg:gap-10">
         {/* Left: Editorial Serif + Cool Studio Gradient */}
         <div className="lg:col-span-7">
-          <h1 className="font-display-serif text-[clamp(3.6rem,8.4vw,7.2rem)] font-normal leading-[0.9] tracking-[-0.02em] text-[#f5f5f7]">
+          <h1 className="font-display-serif text-[clamp(3.6rem,8.4vw,7.2rem)] font-normal leading-[0.9] tracking-[-0.02em] text-[#f4f3ef]">
             Cinema-grade
             <br />
-            <span className="bg-gradient-to-r from-indigo-200 via-sky-200 to-zinc-100 bg-clip-text italic text-transparent">
-              releases,
-            </span>{" "}
-            owned
+            <span className="italic text-[#d4d4d8]">releases,</span> owned
             <br />
             by the artist.
           </h1>
@@ -114,12 +111,10 @@ export function HeroOpening({
                 <p className="font-mono text-[10px] uppercase tracking-[0.24em] text-indigo-300">
                   Original Release
                 </p>
-                <p className="font-display-serif mt-2 text-5xl leading-[0.9] text-[#f5f5f7]">
+                <p className="font-display-serif mt-2 text-5xl leading-[0.9] text-[#f4f3ef]">
                   Glass
                   <br />
-                  <span className="bg-gradient-to-r from-indigo-200 to-sky-200 bg-clip-text italic text-transparent">
-                    Orbit
-                  </span>
+                  <span className="italic text-[#d4d4d8]">Orbit</span>
                 </p>
               </div>
 

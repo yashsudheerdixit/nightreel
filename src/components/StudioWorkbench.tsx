@@ -84,9 +84,13 @@ export function StudioWorkbench() {
       setTabPill({ width: el.offsetWidth, x: el.offsetLeft });
     };
     syncPill();
+    const raf = requestAnimationFrame(syncPill);
     window.addEventListener("resize", syncPill);
-    return () => window.removeEventListener("resize", syncPill);
-  }, [activeTab]);
+    return () => {
+      cancelAnimationFrame(raf);
+      window.removeEventListener("resize", syncPill);
+    };
+  }, [activeTab, project]);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [dismissedNotice, setDismissedNotice] = useState(false);
   const [hasHydrated, setHasHydrated] = useState(false);
@@ -252,9 +256,16 @@ export function StudioWorkbench() {
     setActiveTab("release-page");
   }
 
+  const savedAccent = project?.kit.accentColor;
+  const isLegacyAmber =
+    typeof savedAccent === "string" &&
+    ["#f59e0b", "#d97706", "#b45309"].includes(savedAccent.toLowerCase());
   const ambientAccent =
-    project?.kit.accentColor ??
-    (input.releaseType === "film" ? "#38BDF8" : "#818CF8");
+    !savedAccent || isLegacyAmber
+      ? input.releaseType === "film"
+        ? "#38BDF8"
+        : "#818CF8"
+      : savedAccent;
 
   return (
     <div className="relative min-h-screen bg-black">
@@ -353,7 +364,9 @@ export function StudioWorkbench() {
                         onClick={() => setActiveTab("release-page")}
                         className={`relative z-10 inline-flex items-center gap-2 rounded-full px-4 py-2 text-xs font-medium transition-colors duration-200 active:scale-95 ${
                           activeTab === "release-page"
-                            ? "text-black"
+                            ? tabPill.width > 0
+                              ? "text-black"
+                              : "bg-[#f5f5f7] text-black"
                             : "text-zinc-400 hover:text-zinc-100"
                         }`}
                       >
@@ -370,7 +383,9 @@ export function StudioWorkbench() {
                         onClick={() => setActiveTab("promo-kit")}
                         className={`relative z-10 inline-flex items-center gap-2 rounded-full px-4 py-2 text-xs font-medium transition-colors duration-200 active:scale-95 ${
                           activeTab === "promo-kit"
-                            ? "text-black"
+                            ? tabPill.width > 0
+                              ? "text-black"
+                              : "bg-[#f5f5f7] text-black"
                             : "text-zinc-400 hover:text-zinc-100"
                         }`}
                       >

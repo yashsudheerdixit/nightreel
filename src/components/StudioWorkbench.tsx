@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import {
   AlertCircle,
   Download,
@@ -70,7 +70,23 @@ export function StudioWorkbench() {
   const [input, setInput] = useState<CreatorInput>(EMPTY_INPUT);
   const [project, setProject] = useState<StudioProjectState | null>(null);
   const [activeTab, setActiveTab] = useState<ActiveTab>("release-page");
+  const [tabPill, setTabPill] = useState({ width: 0, x: 0 });
+  const tabRefs = useRef<Record<ActiveTab, HTMLButtonElement | null>>({
+    "release-page": null,
+    "promo-kit": null,
+  });
   const [isGenerating, setIsGenerating] = useState(false);
+
+  useEffect(() => {
+    const syncPill = () => {
+      const el = tabRefs.current[activeTab];
+      if (!el) return;
+      setTabPill({ width: el.offsetWidth, x: el.offsetLeft });
+    };
+    syncPill();
+    window.addEventListener("resize", syncPill);
+    return () => window.removeEventListener("resize", syncPill);
+  }, [activeTab]);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [dismissedNotice, setDismissedNotice] = useState(false);
   const [hasHydrated, setHasHydrated] = useState(false);
@@ -314,16 +330,29 @@ export function StudioWorkbench() {
                   <div
                     role="tablist"
                     aria-label="Output Views"
-                    className="inline-flex rounded-full border border-white/[0.08] bg-white/[0.04] p-1 backdrop-blur-xl"
+                    className="relative inline-flex rounded-full border border-white/[0.1] bg-white/[0.04] p-1 backdrop-blur-xl shadow-lg shadow-black/25"
                   >
+                    {tabPill.width > 0 && (
+                      <span
+                        aria-hidden="true"
+                        className="pointer-events-none absolute top-1 bottom-1 left-0 rounded-full bg-[#f5f5f7] shadow-[0_2px_12px_rgba(245,245,247,0.28)] transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]"
+                        style={{
+                          width: `${tabPill.width}px`,
+                          transform: `translateX(${tabPill.x}px)`,
+                        }}
+                      />
+                    )}
                     <button
+                      ref={(el) => {
+                        tabRefs.current["release-page"] = el;
+                      }}
                       type="button"
                       role="tab"
                       aria-selected={activeTab === "release-page"}
                       onClick={() => setActiveTab("release-page")}
-                      className={`inline-flex items-center gap-2 rounded-full px-4 py-2 text-xs font-medium transition duration-200 ${
+                      className={`relative z-10 inline-flex items-center gap-2 rounded-full px-4 py-2 text-xs font-medium transition-colors duration-200 active:scale-95 ${
                         activeTab === "release-page"
-                          ? "bg-[#f5f5f7] text-black shadow-sm"
+                          ? "text-black"
                           : "text-zinc-400 hover:text-zinc-100"
                       }`}
                     >
@@ -331,13 +360,16 @@ export function StudioWorkbench() {
                       <span>Release Page</span>
                     </button>
                     <button
+                      ref={(el) => {
+                        tabRefs.current["promo-kit"] = el;
+                      }}
                       type="button"
                       role="tab"
                       aria-selected={activeTab === "promo-kit"}
                       onClick={() => setActiveTab("promo-kit")}
-                      className={`inline-flex items-center gap-2 rounded-full px-4 py-2 text-xs font-medium transition duration-200 ${
+                      className={`relative z-10 inline-flex items-center gap-2 rounded-full px-4 py-2 text-xs font-medium transition-colors duration-200 active:scale-95 ${
                         activeTab === "promo-kit"
-                          ? "bg-[#f5f5f7] text-black shadow-sm"
+                          ? "text-black"
                           : "text-zinc-400 hover:text-zinc-100"
                       }`}
                     >

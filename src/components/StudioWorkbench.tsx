@@ -254,7 +254,7 @@ export function StudioWorkbench() {
 
   const ambientAccent =
     project?.kit.accentColor ??
-    (input.releaseType === "film" ? "#38BDF8" : "#F59E0B");
+    (input.releaseType === "film" ? "#38BDF8" : "#818CF8");
 
   return (
     <div className="relative min-h-screen bg-black">

@@ -65,29 +65,41 @@ export function SignalScrollStory({}: SignalScrollStoryProps) {
         progressBarRef.current.style.transform = `scaleX(${p.toFixed(4)})`;
       }
 
-      // Smooth overlapping crossfades + subtle Z/Y parallax
-      const w1 = Math.max(0, Math.min(1, 1 - (p - 0.12) / 0.3));
+      // Clean non-overlapping crossfades — ZERO ghosting of another card behind!
+      const w1 = p <= 0.24 ? 1 : Math.max(0, 1 - (p - 0.24) / 0.1);
       const w2 =
-        p < 0.18
-          ? Math.max(0, (p - 0.08) / 0.22)
-          : Math.max(0, Math.min(1, 1 - (p - 0.56) / 0.28));
-      const w3 = Math.max(0, Math.min(1, (p - 0.52) / 0.28));
+        p < 0.28
+          ? 0
+          : p < 0.36
+            ? (p - 0.28) / 0.08
+            : p <= 0.62
+              ? 1
+              : Math.max(0, 1 - (p - 0.62) / 0.1);
+      const w3 = p < 0.66 ? 0 : Math.min(1, (p - 0.66) / 0.1);
 
-      if (layer1Ref.current) {
-        layer1Ref.current.style.opacity = w1.toFixed(3);
-        layer1Ref.current.style.transform = `translate3d(0, ${((1 - w1) * -28).toFixed(1)}px, 0) scale(${(0.96 + w1 * 0.04).toFixed(3)})`;
-      }
-      if (layer2Ref.current) {
-        const y2 = p < 0.45 ? (1 - w2) * 32 : (1 - w2) * -28;
-        layer2Ref.current.style.opacity = w2.toFixed(3);
-        layer2Ref.current.style.transform = `translate3d(0, ${y2.toFixed(1)}px, 0) scale(${(0.95 + w2 * 0.05).toFixed(3)})`;
-      }
-      if (layer3Ref.current) {
-        layer3Ref.current.style.opacity = w3.toFixed(3);
-        layer3Ref.current.style.transform = `translate3d(0, ${((1 - w3) * 32).toFixed(1)}px, 0) scale(${(0.94 + w3 * 0.06).toFixed(3)})`;
-      }
+      const applyLayer = (
+        el: HTMLDivElement | null,
+        weight: number,
+        offsetY: number,
+        isTop: boolean
+      ) => {
+        if (!el) return;
+        el.style.opacity = weight.toFixed(3);
+        el.style.visibility = weight <= 0.01 ? "hidden" : "visible";
+        el.style.zIndex = isTop ? "3" : "1";
+        el.style.transform = `translate3d(0, ${offsetY.toFixed(1)}px, 0) scale(${(0.97 + weight * 0.03).toFixed(3)})`;
+      };
 
-      const activeIdx = p < 0.34 ? 0 : p < 0.68 ? 1 : 2;
+      const activeIdx = p < 0.32 ? 0 : p < 0.66 ? 1 : 2;
+      applyLayer(layer1Ref.current, w1, (1 - w1) * -18, activeIdx === 0);
+      applyLayer(
+        layer2Ref.current,
+        w2,
+        p < 0.45 ? (1 - w2) * 18 : (1 - w2) * -18,
+        activeIdx === 1
+      );
+      applyLayer(layer3Ref.current, w3, (1 - w3) * 18, activeIdx === 2);
+
       stepRefs.current.forEach((btn, i) => {
         if (!btn) return;
         btn.dataset.active = i === activeIdx ? "true" : "false";
@@ -178,11 +190,11 @@ export function SignalScrollStory({}: SignalScrollStoryProps) {
           </div>
 
           {/* Right: GPU-Composited 3-Layer Hardware-to-Premiere Stage */}
-          <div className="relative h-[360px] w-full sm:h-[400px] lg:col-span-7">
+          <div className="relative h-[360px] w-full overflow-hidden rounded-2xl bg-[#090b13] sm:h-[400px] lg:col-span-7">
             {/* Layer 1: Raw Studio Brief */}
             <div
               ref={layer1Ref}
-              className="absolute inset-0 flex flex-col justify-between overflow-hidden rounded-2xl border border-white/10 bg-gradient-to-br from-[#0e111f] via-[#090b13] to-[#0b0d17] p-7 shadow-[0_30px_80px_-24px_rgba(0,0,0,0.85)] will-change-transform"
+              className="absolute inset-0 flex flex-col justify-between overflow-hidden rounded-2xl border border-white/10 bg-[#0d101d] p-7 shadow-[0_30px_80px_-24px_rgba(0,0,0,0.9)] will-change-transform"
             >
               <div className="flex items-center justify-between font-mono text-[10px] uppercase tracking-[0.18em] text-zinc-500">
                 <span>Input Brief • Draft 01</span>
@@ -213,7 +225,7 @@ export function SignalScrollStory({}: SignalScrollStoryProps) {
             {/* Layer 2: Signal Engine Processing */}
             <div
               ref={layer2Ref}
-              className="absolute inset-0 flex flex-col justify-between overflow-hidden rounded-2xl border border-indigo-400/35 bg-gradient-to-br from-[#121631] via-[#0b0e1f] to-[#090b15] p-7 opacity-0 shadow-[0_30px_90px_-24px_rgba(99,102,241,0.38)] will-change-transform"
+              className="invisible absolute inset-0 flex flex-col justify-between overflow-hidden rounded-2xl border border-indigo-400/35 bg-[#10142a] p-7 opacity-0 shadow-[0_30px_90px_-24px_rgba(99,102,241,0.35)] will-change-transform"
             >
               <div className="flex items-center justify-between font-mono text-[10px] uppercase tracking-[0.18em] text-indigo-200">
                 <span>Signal Engine • Active</span>
@@ -253,7 +265,7 @@ export function SignalScrollStory({}: SignalScrollStoryProps) {
             {/* Layer 3: Mastered Release Output */}
             <div
               ref={layer3Ref}
-              className="absolute inset-0 flex flex-col justify-between overflow-hidden rounded-2xl border border-sky-300/35 bg-gradient-to-br from-[#0f1629] via-[#090c18] to-[#12152d] p-7 opacity-0 shadow-[0_30px_90px_-20px_rgba(56,189,248,0.28)] will-change-transform"
+              className="invisible absolute inset-0 flex flex-col justify-between overflow-hidden rounded-2xl border border-sky-300/35 bg-[#0e1528] p-7 opacity-0 shadow-[0_30px_90px_-20px_rgba(56,189,248,0.28)] will-change-transform"
             >
               <div className="flex items-center justify-between font-mono text-[10px] uppercase tracking-[0.18em] text-sky-200">
                 <span>Output • Standalone HTML5</span>

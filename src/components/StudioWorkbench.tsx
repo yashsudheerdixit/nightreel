@@ -325,60 +325,60 @@ export function StudioWorkbench() {
                   </div>
                 )}
 
-                {/* Contextual Output Bar (Tabs + Export/Clear when active) */}
-                <div className="flex flex-wrap items-center justify-between gap-3">
-                  <div
-                    role="tablist"
-                    aria-label="Output Views"
-                    className="relative inline-flex rounded-full border border-white/[0.1] bg-white/[0.04] p-1 backdrop-blur-xl shadow-lg shadow-black/25"
-                  >
-                    {tabPill.width > 0 && (
-                      <span
-                        aria-hidden="true"
-                        className="pointer-events-none absolute top-1 bottom-1 left-0 rounded-full bg-[#f5f5f7] shadow-[0_2px_12px_rgba(245,245,247,0.28)] transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]"
-                        style={{
-                          width: `${tabPill.width}px`,
-                          transform: `translateX(${tabPill.x}px)`,
+                {/* Contextual Output Bar (only shown once a release is generated) */}
+                {project && (
+                  <div className="flex flex-wrap items-center justify-between gap-3">
+                    <div
+                      role="tablist"
+                      aria-label="Output Views"
+                      className="relative inline-flex rounded-full border border-white/[0.1] bg-white/[0.04] p-1 backdrop-blur-xl shadow-lg shadow-black/25"
+                    >
+                      {tabPill.width > 0 && (
+                        <span
+                          aria-hidden="true"
+                          className="pointer-events-none absolute top-1 bottom-1 left-0 rounded-full bg-[#f5f5f7] shadow-[0_2px_12px_rgba(245,245,247,0.28)] transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]"
+                          style={{
+                            width: `${tabPill.width}px`,
+                            transform: `translateX(${tabPill.x}px)`,
+                          }}
+                        />
+                      )}
+                      <button
+                        ref={(el) => {
+                          tabRefs.current["release-page"] = el;
                         }}
-                      />
-                    )}
-                    <button
-                      ref={(el) => {
-                        tabRefs.current["release-page"] = el;
-                      }}
-                      type="button"
-                      role="tab"
-                      aria-selected={activeTab === "release-page"}
-                      onClick={() => setActiveTab("release-page")}
-                      className={`relative z-10 inline-flex items-center gap-2 rounded-full px-4 py-2 text-xs font-medium transition-colors duration-200 active:scale-95 ${
-                        activeTab === "release-page"
-                          ? "text-black"
-                          : "text-zinc-400 hover:text-zinc-100"
-                      }`}
-                    >
-                      <Layout className="h-3.5 w-3.5" />
-                      <span>Release Page</span>
-                    </button>
-                    <button
-                      ref={(el) => {
-                        tabRefs.current["promo-kit"] = el;
-                      }}
-                      type="button"
-                      role="tab"
-                      aria-selected={activeTab === "promo-kit"}
-                      onClick={() => setActiveTab("promo-kit")}
-                      className={`relative z-10 inline-flex items-center gap-2 rounded-full px-4 py-2 text-xs font-medium transition-colors duration-200 active:scale-95 ${
-                        activeTab === "promo-kit"
-                          ? "text-black"
-                          : "text-zinc-400 hover:text-zinc-100"
-                      }`}
-                    >
-                      <Megaphone className="h-3.5 w-3.5" />
-                      <span>Promo Kit</span>
-                    </button>
-                  </div>
+                        type="button"
+                        role="tab"
+                        aria-selected={activeTab === "release-page"}
+                        onClick={() => setActiveTab("release-page")}
+                        className={`relative z-10 inline-flex items-center gap-2 rounded-full px-4 py-2 text-xs font-medium transition-colors duration-200 active:scale-95 ${
+                          activeTab === "release-page"
+                            ? "text-black"
+                            : "text-zinc-400 hover:text-zinc-100"
+                        }`}
+                      >
+                        <Layout className="h-3.5 w-3.5" />
+                        <span>Release Page</span>
+                      </button>
+                      <button
+                        ref={(el) => {
+                          tabRefs.current["promo-kit"] = el;
+                        }}
+                        type="button"
+                        role="tab"
+                        aria-selected={activeTab === "promo-kit"}
+                        onClick={() => setActiveTab("promo-kit")}
+                        className={`relative z-10 inline-flex items-center gap-2 rounded-full px-4 py-2 text-xs font-medium transition-colors duration-200 active:scale-95 ${
+                          activeTab === "promo-kit"
+                            ? "text-black"
+                            : "text-zinc-400 hover:text-zinc-100"
+                        }`}
+                      >
+                        <Megaphone className="h-3.5 w-3.5" />
+                        <span>Promo Kit</span>
+                      </button>
+                    </div>
 
-                  {project && (
                     <div className="flex flex-wrap items-center gap-2">
                       <button
                         type="button"
@@ -397,8 +397,8 @@ export function StudioWorkbench() {
                         <span>Export .HTML</span>
                       </button>
                     </div>
-                  )}
-                </div>
+                  </div>
+                )}
 
                 {/* Active Tab Content or v0-Style Live Draft Preview */}
                 {!project ? (

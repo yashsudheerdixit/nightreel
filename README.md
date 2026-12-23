@@ -73,3 +73,9 @@ Verified locally and on GitHub Actions against production build & live endpoints
    ```bash
    npm run build && npm run start
    ```
+
+## Recent UI & Security Updates
+- **Editorial Redesign:** Instrument Serif display typography, cohesive obsidian/indigo/sky palette, spinning vinyl LP hero sleeve, hairline editorial `#for-artists` grid & `#workflow` ledger.
+- **60fps Scroll Story:** Zero-rerender GPU-composited `SignalScrollStory` with solid opaque stages and live momentum bar.
+- **Guided Studio UX:** Simplified 3-step `CreatorForm` with live `your-release.html` draft preview; output tabs appear once a release is generated.
+- **Security Hardening:** Next.js HTTP security headers (HSTS, `X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`, `Permissions-Policy`) and `devIndicators: false`.

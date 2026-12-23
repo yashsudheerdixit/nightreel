@@ -254,7 +254,7 @@ export function StudioWorkbench() {
 
   const ambientAccent =
     project?.kit.accentColor ??
-    (input.releaseType === "film" ? "#38BDF8" : "#F59E0B");
+    (input.releaseType === "film" ? "#38BDF8" : "#818CF8");
 
   return (
     <div className="relative min-h-screen bg-black">
@@ -325,60 +325,60 @@ export function StudioWorkbench() {
                   </div>
                 )}
 
-                {/* Contextual Output Bar (Tabs + Export/Clear when active) */}
-                <div className="flex flex-wrap items-center justify-between gap-3">
-                  <div
-                    role="tablist"
-                    aria-label="Output Views"
-                    className="relative inline-flex rounded-full border border-white/[0.1] bg-white/[0.04] p-1 backdrop-blur-xl shadow-lg shadow-black/25"
-                  >
-                    {tabPill.width > 0 && (
-                      <span
-                        aria-hidden="true"
-                        className="pointer-events-none absolute top-1 bottom-1 left-0 rounded-full bg-[#f5f5f7] shadow-[0_2px_12px_rgba(245,245,247,0.28)] transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]"
-                        style={{
-                          width: `${tabPill.width}px`,
-                          transform: `translateX(${tabPill.x}px)`,
+                {/* Contextual Output Bar (only shown once a release is generated) */}
+                {project && (
+                  <div className="flex flex-wrap items-center justify-between gap-3">
+                    <div
+                      role="tablist"
+                      aria-label="Output Views"
+                      className="relative inline-flex rounded-full border border-white/[0.1] bg-white/[0.04] p-1 backdrop-blur-xl shadow-lg shadow-black/25"
+                    >
+                      {tabPill.width > 0 && (
+                        <span
+                          aria-hidden="true"
+                          className="pointer-events-none absolute top-1 bottom-1 left-0 rounded-full bg-[#f5f5f7] shadow-[0_2px_12px_rgba(245,245,247,0.28)] transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]"
+                          style={{
+                            width: `${tabPill.width}px`,
+                            transform: `translateX(${tabPill.x}px)`,
+                          }}
+                        />
+                      )}
+                      <button
+                        ref={(el) => {
+                          tabRefs.current["release-page"] = el;
                         }}
-                      />
-                    )}
-                    <button
-                      ref={(el) => {
-                        tabRefs.current["release-page"] = el;
-                      }}
-                      type="button"
-                      role="tab"
-                      aria-selected={activeTab === "release-page"}
-                      onClick={() => setActiveTab("release-page")}
-                      className={`relative z-10 inline-flex items-center gap-2 rounded-full px-4 py-2 text-xs font-medium transition-colors duration-200 active:scale-95 ${
-                        activeTab === "release-page"
-                          ? "text-black"
-                          : "text-zinc-400 hover:text-zinc-100"
-                      }`}
-                    >
-                      <Layout className="h-3.5 w-3.5" />
-                      <span>Release Page</span>
-                    </button>
-                    <button
-                      ref={(el) => {
-                        tabRefs.current["promo-kit"] = el;
-                      }}
-                      type="button"
-                      role="tab"
-                      aria-selected={activeTab === "promo-kit"}
-                      onClick={() => setActiveTab("promo-kit")}
-                      className={`relative z-10 inline-flex items-center gap-2 rounded-full px-4 py-2 text-xs font-medium transition-colors duration-200 active:scale-95 ${
-                        activeTab === "promo-kit"
-                          ? "text-black"
-                          : "text-zinc-400 hover:text-zinc-100"
-                      }`}
-                    >
-                      <Megaphone className="h-3.5 w-3.5" />
-                      <span>Promo Kit</span>
-                    </button>
-                  </div>
+                        type="button"
+                        role="tab"
+                        aria-selected={activeTab === "release-page"}
+                        onClick={() => setActiveTab("release-page")}
+                        className={`relative z-10 inline-flex items-center gap-2 rounded-full px-4 py-2 text-xs font-medium transition-colors duration-200 active:scale-95 ${
+                          activeTab === "release-page"
+                            ? "text-black"
+                            : "text-zinc-400 hover:text-zinc-100"
+                        }`}
+                      >
+                        <Layout className="h-3.5 w-3.5" />
+                        <span>Release Page</span>
+                      </button>
+                      <button
+                        ref={(el) => {
+                          tabRefs.current["promo-kit"] = el;
+                        }}
+                        type="button"
+                        role="tab"
+                        aria-selected={activeTab === "promo-kit"}
+                        onClick={() => setActiveTab("promo-kit")}
+                        className={`relative z-10 inline-flex items-center gap-2 rounded-full px-4 py-2 text-xs font-medium transition-colors duration-200 active:scale-95 ${
+                          activeTab === "promo-kit"
+                            ? "text-black"
+                            : "text-zinc-400 hover:text-zinc-100"
+                        }`}
+                      >
+                        <Megaphone className="h-3.5 w-3.5" />
+                        <span>Promo Kit</span>
+                      </button>
+                    </div>
 
-                  {project && (
                     <div className="flex flex-wrap items-center gap-2">
                       <button
                         type="button"
@@ -397,40 +397,69 @@ export function StudioWorkbench() {
                         <span>Export .HTML</span>
                       </button>
                     </div>
-                  )}
-                </div>
+                  </div>
+                )}
 
-                {/* Active Tab Content or Calm Empty State */}
+                {/* Active Tab Content or v0-Style Live Draft Preview */}
                 {!project ? (
-                  <div className="apple-glass flex min-h-[460px] flex-col items-center justify-center rounded-[28px] border border-white/[0.08] p-8 text-center">
-                    <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-full border border-white/15 bg-white/[0.06] text-white">
-                      <Sparkles className="h-5 w-5" />
+                  <div className="overflow-hidden rounded-2xl border border-white/[0.1] bg-[#0a0d18] shadow-[0_30px_80px_-24px_rgba(0,0,0,0.85)]">
+                    {/* Browser Chrome Bar */}
+                    <div className="flex items-center justify-between border-b border-white/[0.08] bg-white/[0.02] px-4 py-2.5">
+                      <div className="flex items-center gap-1.5">
+                        <span className="h-2.5 w-2.5 rounded-full bg-white/15" />
+                        <span className="h-2.5 w-2.5 rounded-full bg-white/15" />
+                        <span className="h-2.5 w-2.5 rounded-full bg-white/15" />
+                      </div>
+                      <span className="rounded-md border border-white/[0.08] bg-black/40 px-3 py-0.5 font-mono text-[10px] text-zinc-400">
+                        {slugifyFilename(input.title || "your-release")}.html
+                      </span>
+                      <span className="font-mono text-[9px] uppercase tracking-[0.14em] text-indigo-300">
+                        Live Draft
+                      </span>
                     </div>
-                    <h3 className="text-xl font-semibold tracking-[-0.02em] text-[#f5f5f7]">
-                      Waiting for your session brief
-                    </h3>
-                    <p className="mt-2 max-w-md text-sm leading-relaxed text-zinc-400">
-                      Fill in your release details on the left or preview one of
-                      the curated drops below.
-                    </p>
 
-                    <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
-                      {presets.map((preset) => {
-                        const Icon =
-                          preset.input.releaseType === "music" ? Music2 : Film;
-                        return (
-                          <button
-                            key={preset.id}
-                            type="button"
-                            disabled={isGenerating}
-                            onClick={() => handleSelectPreset(preset)}
-                            className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/[0.06] px-4 py-2.5 text-xs font-medium text-zinc-100 transition duration-200 hover:border-white/30 hover:bg-white/[0.12]"
-                          >
-                            <Icon className="h-3.5 w-3.5 text-zinc-300" />
-                            <span>Try {preset.label}</span>
-                          </button>
-                        );
-                      })}
+                    {/* Instant Live Mirror of Whatever You Type */}
+                    <div className="flex min-h-[410px] flex-col justify-between bg-[radial-gradient(ellipse_75%_60%_at_50%_0%,rgba(99,102,241,0.16),transparent_65%),#090b14] p-7 sm:p-10">
+                      <div>
+                        <span className="inline-flex items-center gap-1.5 rounded-full border border-indigo-400/30 bg-indigo-500/10 px-3 py-1 font-mono text-[10px] uppercase tracking-[0.16em] text-indigo-200">
+                          {input.releaseType === "music" ? "Music Premiere" : "Film Premiere"}
+                        </span>
+
+                        <h3 className="font-display-serif mt-5 text-4xl leading-[0.95] text-[#f5f5f7] sm:text-6xl">
+                          {input.title.trim() || (
+                            <span className="text-zinc-500">Your Title Here</span>
+                          )}
+                        </h3>
+
+                        <p className="mt-4 max-w-lg text-sm leading-relaxed text-zinc-300 sm:text-base">
+                          {input.pitch.trim() ||
+                            "Start typing on the left and watch your release page update live right here—or tap a quick starter below."}
+                        </p>
+                      </div>
+
+                      <div className="mt-8 border-t border-white/[0.08] pt-5">
+                        <p className="mb-3 font-mono text-[10px] uppercase tracking-[0.14em] text-zinc-500">
+                          Or load a finished sample in one click:
+                        </p>
+                        <div className="flex flex-wrap gap-2">
+                          {presets.map((preset) => {
+                            const Icon =
+                              preset.input.releaseType === "music" ? Music2 : Film;
+                            return (
+                              <button
+                                key={preset.id}
+                                type="button"
+                                disabled={isGenerating}
+                                onClick={() => handleSelectPreset(preset)}
+                                className="inline-flex items-center gap-2 rounded-lg border border-white/15 bg-white/[0.05] px-3.5 py-2 text-xs font-medium text-zinc-100 transition hover:border-indigo-300/45 hover:bg-indigo-500/15"
+                              >
+                                <Icon className="h-3.5 w-3.5 text-indigo-300" />
+                                <span>Load {preset.label}</span>
+                              </button>
+                            );
+                          })}
+                        </div>
+                      </div>
                     </div>
                   </div>
                 ) : activeTab === "release-page" ? (
